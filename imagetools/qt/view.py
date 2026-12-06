@@ -100,7 +100,7 @@ class ImageView(QWidget):
 
     def paintEvent(self, _e):
         p = QPainter(self)
-        p.fillRect(self.rect(), QColor("#2B2B2B"))
+        p.fillRect(self.rect(), QColor("#2A2440"))          # the desk (prototype)
         if self.qimg is None:
             p.setPen(QColor("#9A8FA8"))
             p.drawText(self.rect(), Qt.AlignCenter, "Capture a screenshot or open a picture\n(Ctrl+O, or drop a file here)")

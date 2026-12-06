@@ -26,10 +26,10 @@ from .view import ImageView
 SLUG = "digonto-tools"
 HERE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
-TOOLS = (("screen", "Screen capture", "Take a screenshot of this computer"),
+TOOLS = (("screen", "Capture screen", "Take a screenshot of this computer"),
          ("phone", "Phone (ADB)", "Take a screenshot of an Android phone"),
-         ("crop", "Crop & coordinates", "Cut a template and get tap offsets"),
-         ("verify", "Verify match", "Find a template in a screenshot"),
+         ("crop", "Crop and coordinates", "Cut a template and get tap offsets"),
+         ("verify", "Template match", "Find a template in a screenshot"),
          ("bg", "Remove background", "Make the background transparent"),
          ("setup", "Setup", "Components, folders and updates"))
 
@@ -114,48 +114,56 @@ def big(text, fn, primary=False):
     return b
 
 
+TOOL_SVG = {"screen": "M3 7h4l2-3h6l2 3h4v13H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+            "phone": "M7 2h10v20H7zM11 18h2",
+            "crop": "M6 2v14h16M2 6h14v16",
+            "verify": "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+            "bg": "M4 20L16 8M15 3v3M19 7h3M18 3l-1.5 1.5",
+            "setup": "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"}
+
+
 class ToolsColumn(QWidget):
-    """the narrow column of tool buttons on the left"""
+    """the TOOLS list on the left (prototype): icon + name, the chosen one amber"""
     def __init__(self, on_pick, file_items=()):
         super().__init__()
-        self.setFixedWidth(58)
+        self.setFixedWidth(240)
+        self.setObjectName("dgToolsCol")
         self.setAttribute(Qt.WA_StyledBackground, True)
-        self.setStyleSheet("ToolsColumn{background:white; border-right:1px solid #E7E1F0;}"
-                           " QPushButton{border:1px solid transparent; border-radius:10px; background:transparent;}"
-                           "QPushButton:hover{background:#F1EAF8;} QPushButton:checked{background:#FCE4EA; border:1px solid transparent;}")
+        self.setStyleSheet("/*dg-keep*/QWidget#dgToolsCol{background:transparent; border-right:1px solid rgba(255,255,255,0.10);}"
+                           " QPushButton{text-align:left; border:none; border-radius:8px; background:transparent; padding:8px 10px;"
+                           " color:#F3EAF7; font-size:13px; min-height:18px;}"
+                           " QPushButton:hover{background:rgba(255,255,255,0.06);}"
+                           " QPushButton:checked{background:rgba(255,179,71,0.16); color:#FFD08A;}")
         v = QVBoxLayout(self)
-        v.setContentsMargins(8, 10, 8, 10)
-        v.setSpacing(6)
-        # the Digonto file icons first (same place as in every Digonto program)
-        for kind, tip, fn in file_items:
-            fb = QPushButton()
-            fb.setIcon(ui.line_icon(kind, 22))
-            fb.setIconSize(QSize(22, 22))
-            fb.setFixedSize(42, 40)
-            fb.setToolTip(tip)
-            fb.clicked.connect(lambda _=False, f=fn: f())
-            v.addWidget(fb)
-        if file_items:
-            line = QFrame()
-            line.setFixedHeight(1)
-            line.setStyleSheet("background:#E7E1F0;")
-            v.addWidget(line)
+        v.setContentsMargins(14, 14, 14, 14)
+        v.setSpacing(4)
+        t = QLabel("TOOLS")
+        t.setStyleSheet("/*dg-keep*/font-size:11px; font-weight:700; color:#BBA6CF; letter-spacing:1px; background:transparent;")
+        v.addWidget(t)
         self.group = QButtonGroup(self)
         self.group.setExclusive(True)
         self.buttons = {}
+        fr = getattr(ui, "_dg_frame", None)
         for key, title, tip in TOOLS:
             if key == "setup":
                 v.addStretch(1)
-            b = QPushButton()
+            b = QPushButton("  " + title)
             b.setCheckable(True)
-            b.setIcon(ui.line_icon("settings", 24) if key == "setup" and hasattr(ui, "line_icon") else icon(key, 28))
-            b.setIconSize(QSize(28, 28))
-            b.setFixedSize(42, 40)
-            b.setToolTip(f"{title}\n{tip}")
+            if fr is not None:
+                ic = fr.stroke_icon(TOOL_SVG[key], 15, "#F3EAF7", 2.0)
+                b.setIcon(ic)
+            b.setIconSize(QSize(15, 15))
+            b.setCursor(Qt.PointingHandCursor)
+            b.setFocusPolicy(Qt.NoFocus)
+            b.setToolTip(tip)
             b.clicked.connect(lambda _=False, k=key: on_pick(k))
             self.group.addButton(b)
             self.buttons[key] = b
             v.addWidget(b)
+        note = QLabel("Works offline. The AI model runs on this computer.")
+        note.setWordWrap(True)
+        note.setStyleSheet("/*dg-keep*/color:#9C8FB5; font-size:12px; background:transparent; margin-top:8px;")
+        v.addWidget(note)
 
     def select(self, key):
         self.buttons[key].setChecked(True)
@@ -182,12 +190,19 @@ class Main(QMainWindow):
         self.view.moved.connect(self._moved)
         self.view.zoomChanged.connect(lambda z: self.zoom_lbl.setText(f"{z * 100:.0f}%"))
 
+        self._dgf = getattr(ui, "_dg_frame", None)
         self.tabs = QTabBar()
-        self.tabs.setTabsClosable(True)
+        self.tabs.setObjectName("dgDocs")
         self.tabs.setExpanding(False)
-        self.tabs.setDocumentMode(True)
+        self.tabs.setDrawBase(False)
+        self.tabs.setUsesScrollButtons(True)
+        self.tabs.setStyleSheet("QTabBar#dgDocs::tab { margin-top: 8px; margin-right: 4px; padding: 1px 2px 1px 12px; min-width: 60px; max-width: 220px; }")
         self.tabs.currentChanged.connect(self._tab_changed)
-        self.tabs.tabCloseRequested.connect(self.close_doc)
+        if self._dgf is not None:
+            self._dgf.snug_tabs(self.tabs)
+        else:
+            self.tabs.setTabsClosable(True)
+            self.tabs.tabCloseRequested.connect(self.close_doc)
 
         self.setup_page = SetupPage(self)
         # the Digonto start screen while no picture is open, the picture view after that
@@ -207,11 +222,17 @@ class Main(QMainWindow):
         cv = QVBoxLayout(col)
         cv.setContentsMargins(0, 0, 0, 0)
         cv.setSpacing(0)
-        cv.addWidget(self.tabs)
+        trow = QWidget()
+        trl = QHBoxLayout(trow)
+        trl.setContentsMargins(10, 0, 10, 0)
+        trl.setSpacing(0)
+        trl.addWidget(self.tabs, 0, Qt.AlignBottom)
+        trl.addStretch(1)
+        self.tabs_row = trow
+        cv.addWidget(trow)
         cv.addWidget(self.pages, 1)
 
-        self.tools = ToolsColumn(self.pick_tool, [("open", "Open picture (Ctrl+O)", self.open_dialog),
-                                                  ("save", "Save a copy (Ctrl+Shift+S)", self.save_copy)])
+        self.tools = ToolsColumn(self.pick_tool)
         body = QWidget()
         bl = QHBoxLayout(body)
         bl.setContentsMargins(0, 0, 0, 0)
@@ -221,6 +242,7 @@ class Main(QMainWindow):
 
         self.inner = QMainWindow()
         self.inner.setWindowFlags(Qt.Widget)
+        self.inner.setStyleSheet("/*dg-keep*/QMainWindow::separator{width:0px; height:0px;}")
         self.inner.setCentralWidget(body)
 
         hd = ui.make_header(APP_NAME, "Capture, crop, match and remove backgrounds", self.icon, self.about)
@@ -229,18 +251,21 @@ class Main(QMainWindow):
         cl.setContentsMargins(0, 0, 0, 0)
         cl.setSpacing(0)
         cl.addWidget(hd)
-        cl.addWidget(self._options_bar())
+        self._optbar = self._options_bar()       # (its buttons sit in the tool bar now)
+        cl.addWidget(self._top_rail())
         cl.addWidget(self.inner, 1)
         self.setCentralWidget(central)
 
         self._panels()
         self._menus()
         self.cursor_lbl = QLabel("")
-        self.statusBar().addPermanentWidget(self.cursor_lbl)
-        self.folder_btn = QPushButton()
+        self.cursor_lbl.setStyleSheet("/*dg-keep*/font-size:12px; color:#C9B6DA; font-family:'JetBrains Mono','DejaVu Sans Mono',monospace; padding:0 6px;")
+        self.rail_extra.addWidget(self.cursor_lbl)
+        self.folder_btn = QPushButton()            # (the working folder: gear menu and Setup)
         self.folder_btn.setFlat(True)
         self.folder_btn.clicked.connect(self.change_workdir)
-        self.statusBar().addPermanentWidget(self.folder_btn)
+        self.statusBar().hide()
+        self._toast = None
         self._show_folder()
         ui.fit_window(self, 1320, 860)
         self.tools.select("screen")
@@ -286,12 +311,81 @@ class Main(QMainWindow):
             self.status(f"Could not open the folder: {e}")
 
     def status(self, text, ms=6000):
-        self.statusBar().showMessage(text, ms)
+        """short messages float over the picture (prototype: no status bar)"""
+        host = self.pages
+        if not text:
+            if self._toast is not None:
+                self._toast.hide()
+            return
+        if self._toast is None:
+            self._toast = QLabel(host)
+            self._toast.setStyleSheet("/*dg-keep*/background:rgba(21,16,47,0.92); color:#F3EAF7; border:1px solid rgba(255,255,255,0.14);"
+                                      " border-radius:8px; padding:6px 10px; font-size:12.5px;")
+            self._toast.setWordWrap(True)
+            self._toast_t = QTimer(self, singleShot=True, timeout=self._toast.hide)
+        t = self._toast
+        t.setMaximumWidth(max(240, host.width() - 28))
+        t.setText(text)
+        t.adjustSize()
+        t.move(14, host.height() - t.height() - 14)
+        t.show()
+        t.raise_()
+        if ms:
+            self._toast_t.start(max(2000, ms))
+        else:
+            self._toast_t.stop()
+
+    def _top_rail(self):
+        """prototype: New capture, Open, Undo … gear. Move / Select / Point and the zoom sit between them."""
+        seg = QWidget()
+        sh = QHBoxLayout(seg)
+        sh.setContentsMargins(8, 0, 0, 0)
+        sh.setSpacing(4)
+        for b in list(self.mode_btns.values()) + self.view_btns:
+            b.setFixedHeight(32)
+            sh.addWidget(b)
+        sh.addWidget(self.zoom_lbl)
+        self.rail_extra = sh
+        self.rail = ui.Rail([("capture", "images", "New capture: the whole screen (more in Capture screen)", self._new_capture),
+                             ("open", "open", "Open picture (Ctrl+O)", self.open_dialog),
+                             ("undo", "undo", "Undo the last background step", self.bg_undo),
+                             seg],
+                            [("settings", "settings", "Settings and help", self.gear_menu)])
+        if "capture" in self.rail.buttons:
+            cb = self.rail.buttons["capture"]
+            cb.setText("  New capture")
+            cb.setMinimumWidth(0)
+            cb.setMaximumWidth(16777215)
+            cb.setStyleSheet("padding: 0 12px;")
+            cb.setProperty("dg_label", "New capture")
+            fr = getattr(ui, "_dg_frame", None)
+            if fr is not None:
+                self.rail.buttons["capture"].setIcon(fr.stroke_icon(TOOL_SVG["screen"], 16, "#F3EAF7", 2.0))
+        return self.rail
+
+    def _new_capture(self):
+        self.pick_tool("screen")
+        self._go("full")
+
+    def gear_menu(self):
+        from PySide6.QtWidgets import QMenu
+        from PySide6.QtCore import QPoint
+        m = QMenu(self)
+        m.addAction("Open picture …", self.open_dialog)
+        m.addAction("Save a copy …", self.save_copy)
+        m.addSeparator()
+        m.addAction("Working folder: " + os.path.basename(self.dirs["workdir"]) + " (change …)", self.change_workdir)
+        m.addAction("Open the working folder", self.open_workdir)
+        m.addAction("Setup (components, folders, updates)", lambda: self.pick_tool("setup"))
+        m.addSeparator()
+        m.addAction("About " + APP_NAME, self.about)
+        b = self.rail.button("settings")
+        m.exec(b.mapToGlobal(b.rect().bottomRight()) - QPoint(m.sizeHint().width(), -4))
 
     # ------------------------------------------------------------ chrome
     def _options_bar(self):
         bar = QFrame()
-        bar.setStyleSheet("QFrame#opt{background:#F3EFF6; border-bottom:1px solid #DDD5E5;}")
+        bar.setStyleSheet("QFrame#opt{background:transparent;}")
         bar.setObjectName("opt")
         h = QHBoxLayout(bar)
         h.setContentsMargins(10, 4, 10, 4)
@@ -323,9 +417,7 @@ class Main(QMainWindow):
         self.zoom_lbl.setMinimumWidth(48)
         h.addWidget(self.zoom_lbl)
         h.addStretch(1)
-        ob = QPushButton("Open picture…")
-        ob.clicked.connect(self.open_dialog)
-        h.addWidget(ob)
+        self.zoom_lbl.setStyleSheet("/*dg-keep*/font-size:12px; color:#C9B6DA; padding:0 4px;")
         return bar
 
     def _menus(self):
@@ -342,12 +434,15 @@ class Main(QMainWindow):
     def about(self):
         info = (f"Files are kept in: {self.dirs.get('workdir', '')}<br>"
                 f"System: {platform.system()} {platform.release()} · Python {platform.python_version()}")
-        QMessageBox.about(self, f"About {APP_NAME}",
-                          f"<h3>{APP_NAME} {__version__}</h3>"
-                          "<p>Screenshots of this computer or an Android phone, cropping templates with tap coordinates, template matching "
-                          "and background removal (automatic, manual or AI).</p>"
-                          "<p>The picture editor is Digonto Images, the vector editor is Digonto Vector.</p>"
-                          f"<p style='color:#6B6075'>{info}</p>")
+        html = ("<p>Screenshots of this computer or an Android phone, cropping templates with tap coordinates, template matching "
+                "and background removal (automatic, manual or AI).</p>"
+                "<p>The picture editor is Digonto Images, the vector editor is Digonto Vector.</p>"
+                f"<p style='color:#9C8FB5'>{info}</p>")
+        fr = getattr(ui, "_dg_frame", None)
+        if fr is not None and hasattr(fr, "about_window"):
+            fr.about_window(self, APP_NAME, __version__, html, self.icon)
+        else:
+            QMessageBox.about(self, f"About {APP_NAME}", f"<h3>{APP_NAME} {__version__}</h3>" + html)
 
     # ------------------------------------------------------------ panels (right column)
     def _panels(self):
@@ -359,7 +454,8 @@ class Main(QMainWindow):
         for key, _t, _tip in TOOLS:
             w = self.builders[key]()
             self.opt_index[key] = self.opts.addWidget(w)
-        self.stack.add("Options", self.opts)
+        self.opts_block = self.stack.add("Options", self.opts)
+        self.opts_head = next((l for l in self.opts_block.findChildren(QLabel) if l.text().strip().lower() == "options"), None)
 
         def _fit_page(i):
             from PySide6.QtWidgets import QSizePolicy
@@ -395,15 +491,16 @@ class Main(QMainWindow):
         d.setObjectName("Panels")
         d.setTitleBarWidget(QWidget())
         d.setFeatures(QDockWidget.NoDockWidgetFeatures)
-        d.setWidget(ui.ScrollColumn(self.stack))
+        sc = ui.ScrollColumn(self.stack)
+        sc.setObjectName("dgSide")
+        sc.setStyleSheet("/*dg-keep*/#dgSide{background:transparent; border-left:1px solid rgba(255,255,255,0.10);}")
+        d.setWidget(sc)
+        d.setFixedWidth(270)
         self.inner.addDockWidget(Qt.RightDockWidgetArea, d)
         self.d_side = d
-        self.inner.resizeDocks([d], [ui.dock_width_for(self.width(), self.stack.minimumSizeHint().width())], Qt.Horizontal)
 
     def resizeEvent(self, ev):
         super().resizeEvent(ev)
-        if hasattr(self, "d_side"):
-            self.inner.resizeDocks([self.d_side], [ui.dock_width_for(self.width(), self.stack.minimumSizeHint().width())], Qt.Horizontal)
 
     def _page(self):
         w = QWidget()
@@ -1058,6 +1155,9 @@ class Main(QMainWindow):
         self.pages.setCurrentIndex(1 if key == "setup" else 0)
         title = next(t for k, t, _ in TOOLS if k == key)
         self.tool_title.setText(title)
+        if getattr(self, "opts_head", None) is not None:
+            self.opts_head.setText(({"bg": "Background removal", "screen": "Screen capture", "crop": "Crop and coordinates",
+                                       "verify": "Template match", "phone": "Phone (ADB)", "setup": "Setup"}.get(key, title)).upper())
         for b in list(self.mode_btns.values()) + self.view_btns:
             b.setVisible(key != "setup")
         self.zoom_lbl.setVisible(key != "setup")
@@ -1106,6 +1206,9 @@ class Main(QMainWindow):
         d = Doc(path, pil)
         self.docs.append(d)
         i = self.tabs.addTab(d.name)
+        if self._dgf is not None:              # our x in the tab's top-right corner
+            self.tabs.setTabButton(i, QTabBar.RightSide, self._dgf.CornerClose(
+                lambda _=False, dd=d: self.close_doc(self.docs.index(dd)) if dd in self.docs else None))
         self.tabs.setTabToolTip(i, path)
         self.tabs.setCurrentIndex(i)
         self.current_screenshot = path
