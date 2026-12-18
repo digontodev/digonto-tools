@@ -64,6 +64,20 @@ jobs:
             esac
           done
           ls -la dist
+      - name: AI helper for Linux (downloaded by "Install AI background removal" on DigontoOS / the .deb)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          bash src/digonto-tools/packaging/ai/build-ai-ci.sh "$RUNNER_TEMP/ai"
+          A=$([ "$RUNNER_ARCH" = "ARM64" ] && echo arm64 || echo x86_64)
+          Z="digonto-ai-linux-$A.zip"
+          mkdir -p "$RUNNER_TEMP/zip"
+          cp -a "$RUNNER_TEMP/ai/models" "$RUNNER_TEMP/zip/"
+          mkdir -p "$RUNNER_TEMP/zip/linux-$A"
+          cp -a "$RUNNER_TEMP/ai/linux-$A/digonto-ai" "$RUNNER_TEMP/zip/linux-$A/"
+          (cd "$RUNNER_TEMP/zip" && zip -q -r -y "$GITHUB_WORKSPACE/dist/$Z" .)
+          (cd dist && sha256sum "$Z" > "$Z.sha256")
+          ls -la dist
       - uses: actions/upload-artifact@v5
         with:
           name: digonto-tools-${{ matrix.os }}
@@ -98,4 +112,5 @@ jobs:
             - macOS 13 or newer: `-macos-mchip.dmg` for Apple chip Macs (M1 and newer), `-macos-intel.dmg` for Intel Macs
               First start: System Settings > Privacy & Security > Open Anyway (not signed by Apple yet).
             - Ubuntu 24.04+ / Debian 13+: `-linux.deb` (Intel/AMD), `-linux-arm64.deb` (ARM)
+            - `digonto-ai-linux-*.zip`: the AI helper, downloaded by the app itself (Setup > Install AI background removal)
           files: dist/*

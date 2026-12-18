@@ -51,6 +51,7 @@ def ai_folder():
     cands += [os.path.join(exe_dir, "_internal", "ai"), os.path.join(exe_dir, "..", "Resources", "ai")]
     here = os.path.realpath(os.path.dirname(os.path.abspath(__file__)))       # .../apps/digonto-tools/imagetools/core
     cands.append(os.path.join(here, "..", "..", "..", "..", "ai"))
+    cands.append(downloaded_dir())                                           # fetched by "Install AI" (Linux .deb)
     for c in cands:
         if c and os.path.isdir(os.path.join(c, "models")):
             return os.path.realpath(c)
@@ -66,12 +67,74 @@ def helper_path():
     elif sys.platform == "win32":
         order = ["windows-x86_64"]
     else:
-        order = ["linux-x86_64"]
+        order = ["linux-arm64"] if _arm() else ["linux-x86_64"]
     for d in order:
         exe = os.path.join(ai, d, "digonto-ai", "digonto-ai" + (".exe" if os.name == "nt" else ""))
         if os.path.isfile(exe):
             return exe
     return None
+
+
+def _arm():
+    import platform
+    return platform.machine().lower() in ("aarch64", "arm64")
+
+
+# ---- the Linux .deb (DigontoOS) has no AI files inside: "Install AI" downloads them once from our release page
+RELEASE = "https://github.com/digontodev/digonto-tools/releases/latest/download/"
+
+
+def downloaded_dir():
+    return os.path.join(_user_dir(), "digonto-tools", "ai")
+
+
+def _asset():
+    if sys.platform.startswith("linux"):
+        return f"digonto-ai-linux-{'arm64' if _arm() else 'x86_64'}.zip"
+    return None
+
+
+def download_supported():
+    """True where the helper is not in this installation but can be downloaded (Linux, Intel/AMD and ARM)"""
+    return not available() and _asset() is not None
+
+
+def download(log=print):
+    """download the helper + models (checked against the published SHA-256), unpack, check and switch on"""
+    import hashlib
+    import shutil
+    import zipfile
+    from . import deps
+    name = _asset()
+    if not name:
+        log("No AI download for this system.")
+        return False
+    dest = downloaded_dir()
+    with tempfile.TemporaryDirectory(prefix="digonto-ai-dl-") as tmp:
+        z, sumf = os.path.join(tmp, name), os.path.join(tmp, name + ".sha256")
+        log(f"Downloading the AI helper (about 400 MB, only once): {RELEASE}{name}")
+        if not (deps.download(RELEASE + name + ".sha256", sumf, log) and deps.download(RELEASE + name, z, log)):
+            log("The AI download did not work. Check the internet connection and try again.")
+            return False
+        want = open(sumf, encoding="utf-8").read().split()[0].lower()
+        h = hashlib.sha256()
+        with open(z, "rb") as f:
+            for block in iter(lambda: f.read(1 << 20), b""):
+                h.update(block)
+        if h.hexdigest() != want:
+            log("The download is damaged (SHA-256 does not match). Nothing was installed - try again.")
+            return False
+        new = dest + ".new"
+        shutil.rmtree(new, ignore_errors=True)
+        with zipfile.ZipFile(z) as zf:
+            zf.extractall(new)
+    for dp, _d, fs in os.walk(new):                    # zip files do not keep the "program" flag
+        for fn in fs:
+            if fn == "digonto-ai" or fn.endswith(".so") or ".so." in fn:
+                os.chmod(os.path.join(dp, fn), 0o755)
+    shutil.rmtree(dest, ignore_errors=True)
+    os.replace(new, dest)
+    return enable(log)
 
 
 def models():

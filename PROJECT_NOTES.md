@@ -9,6 +9,10 @@ Updated 17 Dec 2026. Context and rules: [CONTEXT.md](CONTEXT.md).
 - Shipped in DigontoOS through the apt repo (digonto-os-update).
 
 ## Last changes
+- **5.3.0 (in PR):** Linux fixes. adb: download with curl/wget or the system certificates (the packaged app could
+  not verify Google's site), ARM Linux and any failure fall back to the system's `adb` package (asks the password once).
+  AI: the Linux .deb (DigontoOS) had no AI files, so Install AI could never work; the release now also publishes
+  `digonto-ai-linux-x86_64.zip` / `-arm64.zip` (+ .sha256) and Install AI downloads it once, checks SHA-256, then works offline.
 - f81c6d0 Release 5.2.7: glass rim on windows (4 px, 2 px on small ones), menus and dialogs in our glass
 - 346d355 Release 5.2.6: no black square around the window, scroll bars 22 px clear of the corners
 - 4ceb26a Release 5.2.5: scroll bars clear of the rounded corners
