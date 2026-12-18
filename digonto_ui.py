@@ -38,7 +38,7 @@ OFFLINE_NOTE = {
     "Digonto QR": "Digonto QR never connects to the internet. Your codes are made on your computer.",
     "Digonto Write": "Digonto Write never connects to the internet. Your documents stay on your computer.",
     "Digonto Sheets": "Digonto Sheets never connects to the internet. Your spreadsheets stay on your computer.",
-    "Digonto Tools": "Digonto Tools never connects to the internet (only your own phone over adb, if you use it). Your pictures stay on your computer.",
+    "Digonto Tools": "Digonto Tools works offline. It goes online only when you press Install for adb or AI background removal (one download each). Your pictures stay on your computer.",
     "Digonto PDF": "Digonto PDF never connects to the internet. Your files stay on your computer.",
 }
 
