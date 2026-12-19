@@ -3,12 +3,13 @@
 Updated 19 Dec 2026. Context and rules: [CONTEXT.md](CONTEXT.md).
 
 ## Status
-- Version in `digonto-app.json`: **5.3.2**
-- Newest published release: **v5.3.2 (2026-12-19)**
+- Version in `digonto-app.json`: **5.3.3**
+- Newest published release: **v5.3.3 (2026-12-19)**
 - Builds: Linux amd64 + arm64 (.deb), Windows (.exe), macOS Intel + M chip (.dmg).
 - Shipped in DigontoOS through the apt repo (digonto-os-update).
 
 ## Last changes
+- 5.3.3 (19 Dec): Digonto Logo removed from the shared help texts (Logo was dropped; it lives inside Vector)
 - 5.3.2 (19 Dec): faster – no Python filter on every event any more (menus, dialogs and drop-downs are set up once through the style; the resize arrow filter only while the arrow shows), same look
 - **5.3.0 (in PR):** Linux fixes. adb: download with curl/wget or the system certificates (the packaged app could
   not verify Google's site), ARM Linux and any failure fall back to the system's `adb` package (asks the password once).
