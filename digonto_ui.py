@@ -550,6 +550,10 @@ def hold_alive(on):
 
 def force_exit_soon(ms=300):
     """call from closeEvent: leave normally, and if anything (a thread) keeps the program alive, end it"""
+    import threading
+    t = threading.Timer(max(ms, 300) / 1000 + 0.5, lambda: os._exit(0))   # a thread: works even if the Qt loop is stuck
+    t.daemon = True
+    t.start()
     QApplication.instance().quit()
     QTimer.singleShot(ms, lambda: os._exit(0))
 
