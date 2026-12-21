@@ -15,7 +15,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox,
 import digonto_ui as ui
 
 from .. import APP_NAME, __version__
-from ..core import adbcap, screencap
+from ..core import adbcap, aihelper, screencap
 from .areapick import pick_area
 from .common import IMG_FILTER, run_bg
 from .icons import icon
@@ -1338,14 +1338,19 @@ class Main(QMainWindow):
                 self.open_path(u.toLocalFile())
 
     def closeEvent(self, e):
+        exit_log("main window closed")
+        ui.force_exit_soon(1500)          # first: whatever happens below, the program ends (no "running in background")
         try:
             self.stack.save()
-            adbcap.shutdown()
         except Exception:  # noqa: BLE001
             pass
-        exit_log("main window closed")
+        for stop in (adbcap.shutdown, getattr(aihelper, "shutdown", None)):
+            try:
+                if stop:
+                    stop()
+            except Exception:  # noqa: BLE001
+                pass
         super().closeEvent(e)
-        ui.force_exit_soon()
 
 
 def exit_log(text):

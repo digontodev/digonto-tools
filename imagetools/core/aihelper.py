@@ -250,5 +250,10 @@ class _Server:
 _server = _Server()
 
 
+def shutdown():
+    """stop the AI helper that stays loaded between pictures (when the program closes)"""
+    _server.close()
+
+
 def mask(png_bytes, model="u2net", soft=False):
     return _server.mask(png_bytes, model, soft)
