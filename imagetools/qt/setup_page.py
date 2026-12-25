@@ -1,3 +1,9 @@
+try:
+    from digonto_i18n import tr as _t
+except ImportError:  # pragma: no cover
+    def _t(s):
+        return s
+
 import platform
 import sys
 
@@ -23,17 +29,17 @@ class SetupPage(QScrollArea):
         self.rows.setHorizontalSpacing(12)
         v.addLayout(self.rows)
         bar = QHBoxLayout()
-        b = QPushButton("Re-check")
+        b = QPushButton(_t("Re-check"))
         b.clicked.connect(self.refresh)
-        self.all_btn = QPushButton("Install everything that is missing")
+        self.all_btn = QPushButton(_t("Install everything that is missing"))
         self.all_btn.clicked.connect(self.install_all)
-        self.ai_btn = QPushButton("Install AI background removal")
+        self.ai_btn = QPushButton(_t("Install AI background removal"))
         self.ai_btn.clicked.connect(lambda: self.install(True))
         for x in (b, self.all_btn, self.ai_btn):
             bar.addWidget(x)
         bar.addStretch()
         v.addLayout(bar)
-        note = QLabel("Anything already installed is skipped.")
+        note = QLabel(_t("Anything already installed is skipped."))
         note.setStyleSheet("color:#777")
         v.addWidget(note)
         v.addWidget(QLabel("<h3>Folders</h3>"))
@@ -41,9 +47,9 @@ class SetupPage(QScrollArea):
         self.dir_lbl.setTextInteractionFlags(Qt_Sel)
         v.addWidget(self.dir_lbl)
         r2 = QHBoxLayout()
-        o = QPushButton("Open working folder")
+        o = QPushButton(_t("Open working folder"))
         o.clicked.connect(main.open_workdir)
-        c = QPushButton("Change…")
+        c = QPushButton(_t("Change…"))
         c.clicked.connect(main.change_workdir)
         r2.addWidget(o)
         r2.addWidget(c)

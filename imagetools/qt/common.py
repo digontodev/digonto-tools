@@ -1,3 +1,9 @@
+try:
+    from digonto_i18n import tr as _t
+except ImportError:  # pragma: no cover
+    def _t(s):
+        return s
+
 import threading
 
 from PySide6.QtCore import QObject, Signal
@@ -28,7 +34,7 @@ def run_bg(work, done, error=None):
             error(e)
         else:
             from PySide6.QtWidgets import QMessageBox
-            QMessageBox.critical(None, "Digonto Tools", str(e))
+            QMessageBox.critical(None, _t("Digonto Tools"), str(e))
     job.done.connect(fin)
     job.failed.connect(bad)
 

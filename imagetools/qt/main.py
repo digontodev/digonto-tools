@@ -1,4 +1,10 @@
 """Digonto Tools - main window (same layout as Digonto Images: tool column, picture tabs, panel column)."""
+try:
+    from digonto_i18n import tr as _t
+except ImportError:  # pragma: no cover
+    def _t(s):
+        return s
+
 import os
 import platform
 import subprocess
@@ -137,7 +143,7 @@ class ToolsColumn(QWidget):
         v = QVBoxLayout(self)
         v.setContentsMargins(14, 14, 14, 14)
         v.setSpacing(4)
-        t = QLabel("TOOLS")
+        t = QLabel(_t("TOOLS"))
         t.setStyleSheet("/*dg-keep*/font-size:11px; font-weight:700; color:#BBA6CF; letter-spacing:1px; background:transparent;")
         v.addWidget(t)
         self.group = QButtonGroup(self)
@@ -160,7 +166,7 @@ class ToolsColumn(QWidget):
             self.group.addButton(b)
             self.buttons[key] = b
             v.addWidget(b)
-        note = QLabel("Works offline. The AI model runs on this computer.")
+        note = QLabel(_t("Works offline. The AI model runs on this computer."))
         note.setWordWrap(True)
         note.setStyleSheet("/*dg-keep*/color:#9C8FB5; font-size:12px; background:transparent; margin-top:8px;")
         v.addWidget(note)
@@ -286,10 +292,10 @@ class Main(QMainWindow):
 
     def _show_folder(self):
         p = self.dirs["workdir"]
-        self.folder_btn.setText("Folder: " + (p if len(p) <= 48 else "…" + p[-47:]) + "   (change)")
+        self.folder_btn.setText(_t("Folder: ") + (p if len(p) <= 48 else "…" + p[-47:]) + "   (change)")
 
     def change_workdir(self):
-        d = QFileDialog.getExistingDirectory(self, "Working folder", self.dirs["workdir"])
+        d = QFileDialog.getExistingDirectory(self, _t("Working folder"), self.dirs["workdir"])
         if d:
             self.settings.set("workdir", d)
             self._setup_dirs(d)
@@ -353,7 +359,7 @@ class Main(QMainWindow):
                             [("settings", "settings", "Settings and help", self.gear_menu)])
         if "capture" in self.rail.buttons:
             cb = self.rail.buttons["capture"]
-            cb.setText("  New capture")
+            cb.setText(_t("  New capture"))
             cb.setMinimumWidth(0)
             cb.setMaximumWidth(16777215)
             cb.setStyleSheet("padding: 0 12px;")
@@ -371,14 +377,14 @@ class Main(QMainWindow):
         from PySide6.QtWidgets import QMenu
         from PySide6.QtCore import QPoint
         m = QMenu(self)
-        m.addAction("Open picture …", self.open_dialog)
-        m.addAction("Save a copy …", self.save_copy)
+        m.addAction(_t("Open picture …"), self.open_dialog)
+        m.addAction(_t("Save a copy …"), self.save_copy)
         m.addSeparator()
-        m.addAction("Working folder: " + os.path.basename(self.dirs["workdir"]) + " (change …)", self.change_workdir)
-        m.addAction("Open the working folder", self.open_workdir)
-        m.addAction("Setup (components, folders, updates)", lambda: self.pick_tool("setup"))
+        m.addAction(_t("Working folder: ") + os.path.basename(self.dirs["workdir"]) + " (change …)", self.change_workdir)
+        m.addAction(_t("Open the working folder"), self.open_workdir)
+        m.addAction(_t("Setup (components, folders, updates)"), lambda: self.pick_tool("setup"))
         m.addSeparator()
-        m.addAction("About " + APP_NAME, self.about)
+        m.addAction(_t("About ") + APP_NAME, self.about)
         b = self.rail.button("settings")
         m.exec(b.mapToGlobal(b.rect().bottomRight()) - QPoint(m.sizeHint().width(), -4))
 
@@ -424,7 +430,7 @@ class Main(QMainWindow):
         fm = ui.file_menu(self, [("Open picture…", "Ctrl+O", self.open_dialog), ("Save a copy…", "Ctrl+Shift+S", self.save_copy),
                                  ("Close project", "Ctrl+W", lambda: self.close_doc(self.tabs.currentIndex())),
                                  ("Change working folder…", None, self.change_workdir), ("Open working folder", None, self.open_workdir)])
-        vm = self.menuBar().addMenu("View")
+        vm = self.menuBar().addMenu(_t("View"))
         for text, sc, fn in (("Fit to window", "Ctrl+0", lambda: self.view.fit()), ("Actual size", "Ctrl+1", lambda: self.view.actual_size())):
             a = QAction(text, self)
             a.setShortcut(sc)
@@ -451,7 +457,7 @@ class Main(QMainWindow):
         self.builders = {"screen": self._p_screen, "phone": self._p_phone, "crop": self._p_crop,
                          "verify": self._p_verify, "bg": self._p_bg, "setup": self._p_setup}
         self.opt_index = {}
-        for key, _t, _tip in TOOLS:
+        for key, _ttl, _tip in TOOLS:
             w = self.builders[key]()
             self.opt_index[key] = self.opts.addWidget(w)
         self.opts_block = self.stack.add("Options", self.opts)
@@ -467,7 +473,7 @@ class Main(QMainWindow):
             self.opts.updateGeometry()
         self.opts.currentChanged.connect(_fit_page)
         _fit_page(self.opts.currentIndex())
-        self.info_lbl = QLabel("No picture open.")
+        self.info_lbl = QLabel(_t("No picture open."))
         self.info_lbl.setWordWrap(True)
         self.info_lbl.setContentsMargins(10, 8, 10, 8)
         self.stack.add("Picture", self.info_lbl)
@@ -523,7 +529,7 @@ class Main(QMainWindow):
         self.delay.setRange(0, 30)
         f.addRow("Delay (seconds)", self.delay)
         v.addLayout(f)
-        self.hide_win = QCheckBox("Hide window while capturing")
+        self.hide_win = QCheckBox(_t("Hide window while capturing"))
         self.hide_win.setChecked(True)
         v.addWidget(self.hide_win)
         v.addWidget(big("Full screen", lambda: self.start_capture("full"), True))
@@ -641,7 +647,7 @@ class Main(QMainWindow):
         def fail(e):
             finish()
             self.statusBar().clearMessage()
-            QMessageBox.critical(self, "Capture failed", str(e))
+            QMessageBox.critical(self, _t("Capture failed"), str(e))
         run_bg(work, done, fail)
 
     def _store_capture(self, img, prefix):
@@ -664,7 +670,7 @@ class Main(QMainWindow):
         self.addr.setCurrentText("")
         v.addWidget(hbox(self.addr, big("Connect", self.adb_connect)))
         v.addWidget(note("Example 192.168.1.20:5555  (phone: Settings > Developer options > Wireless debugging)"))
-        self.pair_chk = QCheckBox("Pair (Android 11+)")
+        self.pair_chk = QCheckBox(_t("Pair (Android 11+)"))
         self.pair_chk.toggled.connect(lambda on: self.pair_box.setVisible(on))
         v.addWidget(hbox(big("Disconnect", self.adb_disconnect), self.pair_chk))
         self.pair_box = QWidget()
@@ -750,7 +756,7 @@ class Main(QMainWindow):
 
         def err(e):
             self.cap_btn.setEnabled(True)
-            QMessageBox.critical(self, "Capture failed", str(e))
+            QMessageBox.critical(self, _t("Capture failed"), str(e))
         run_bg(lambda: adbcap.screencap_png(dev), done, err)
 
     # ---- Crop
@@ -775,7 +781,7 @@ class Main(QMainWindow):
         v.addWidget(self.tpl_name)
         v.addWidget(big("Save template", self.crop_save, True))
         self._head(v, "Tap point → offsets")
-        self.tap_lbl = QLabel("Switch to “Click = set tap point” and click\nwhere the bot should tap.")
+        self.tap_lbl = QLabel(_t("Switch to “Click = set tap point” and click\nwhere the bot should tap."))
         v.addWidget(self.tap_lbl)
         v.addWidget(big("Copy snippet", self.crop_copy))
         v.addStretch(1)
@@ -801,7 +807,7 @@ class Main(QMainWindow):
         elif d.tap:
             self.tap_lbl.setText(f"tap = ({d.tap[0]}, {d.tap[1]})\nSelect the template area too to get offsets.")
         else:
-            self.tap_lbl.setText("Switch to “Click = set tap point” and click\nwhere the bot should tap.")
+            self.tap_lbl.setText(_t("Switch to “Click = set tap point” and click\nwhere the bot should tap."))
 
     def crop_save(self):
         d = self.cur()
@@ -812,7 +818,7 @@ class Main(QMainWindow):
         if not name.lower().endswith(".png"):
             name += ".png"
         out = os.path.join(self.dirs["templates"], name)
-        if os.path.exists(out) and QMessageBox.question(self, "Overwrite?", f"{name} already exists. Replace it?") != QMessageBox.Yes:
+        if os.path.exists(out) and QMessageBox.question(self, _t("Overwrite?"), f"{name} already exists. Replace it?") != QMessageBox.Yes:
             return
         d.pil.convert("RGB").crop(d.sel).save(out)
         self.last_template = out
@@ -850,7 +856,7 @@ class Main(QMainWindow):
         self.thr.valueChanged.connect(lambda x: (self.thr_lbl.setText(f"{x / 100:.2f}"), self.verify_show()))
         v.addWidget(hbox(self.thr, self.thr_lbl))
         self._head(v, "Tap point (optional)")
-        self.tap_chk = QCheckBox("Set tap point (click)")
+        self.tap_chk = QCheckBox(_t("Set tap point (click)"))
         self.tap_chk.toggled.connect(lambda on: self.set_mode("click" if on else "pan"))
         v.addWidget(self.tap_chk)
         self.vtap_lbl = note("Tick it, click where the bot should tap, then press Find template.")
@@ -879,7 +885,7 @@ class Main(QMainWindow):
         self.tpl_combo.setCurrentText(cur or (self.last_template or ""))
 
     def verify_browse(self):
-        p, _ = QFileDialog.getOpenFileName(self, "Template", self.dirs["templates"], IMG_FILTER)
+        p, _ = QFileDialog.getOpenFileName(self, _t("Template"), self.dirs["templates"], IMG_FILTER)
         if p:
             self.tpl_combo.setCurrentText(p)
 
@@ -912,7 +918,7 @@ class Main(QMainWindow):
             d.tap = None
         self.ox.setValue(0)
         self.oy.setValue(0)
-        self.vtap_lbl.setText("Tick it, click where the bot should tap, then press Find template.")
+        self.vtap_lbl.setText(_t("Tick it, click where the bot should tap, then press Find template."))
         self.refresh_overlays()
 
     def verify_show(self):
@@ -946,7 +952,7 @@ class Main(QMainWindow):
         d = self.cur()
         if not d or not d.match:
             return
-        p, _ = QFileDialog.getSaveFileName(self, "Save result", os.path.join(self.dirs["output"], "verify_result.png"), "PNG (*.png)")
+        p, _ = QFileDialog.getSaveFileName(self, _t("Save result"), os.path.join(self.dirs["output"], "verify_result.png"), "PNG (*.png)")
         if not p:
             return
         import cv2
@@ -985,10 +991,10 @@ class Main(QMainWindow):
         self.edge = QSpinBox(); self.edge.setRange(0, 255); self.edge.setValue(200)
         self.erode = QSpinBox(); self.erode.setRange(0, 10); self.erode.setValue(2)
         self.grow = QSpinBox(); self.grow.setRange(0, 5)
-        self.grow.setToolTip("Keeps a thin ring of edge pixels. Fixes low match scores for flat single-colour icons (use 1).")
-        self.tol_row = (QLabel("Tolerance"), self.tol)
+        self.grow.setToolTip(_t("Keeps a thin ring of edge pixels. Fixes low match scores for flat single-colour icons (use 1)."))
+        self.tol_row = (QLabel(_t("Tolerance")), self.tol)
         f.addRow(*self.tol_row)
-        self.edge_row = (QLabel("AI edge threshold"), self.edge)
+        self.edge_row = (QLabel(_t("AI edge threshold")), self.edge)
         f.addRow(*self.edge_row)
         self.erode_row = (QLabel("AI erode (px)"), self.erode)
         f.addRow(*self.erode_row)
@@ -1002,10 +1008,10 @@ class Main(QMainWindow):
         self.model.addItems([l for _k, l in self._ai_models])
         keys = [k for k, _l in self._ai_models]
         self.model.setCurrentIndex(keys.index("u2net") if "u2net" in keys else 0)   # keeps every person in a photo
-        av.addWidget(QLabel("AI model"))
+        av.addWidget(QLabel(_t("AI model")))
         av.addWidget(self.model)
-        self.soft = QCheckBox("Soft edge (photos)")
-        self.largest = QCheckBox("Keep only the biggest object")
+        self.soft = QCheckBox(_t("Soft edge (photos)"))
+        self.largest = QCheckBox(_t("Keep only the biggest object"))
         av.addWidget(self.soft)
         av.addWidget(self.largest)
         v.addWidget(self.ai_box)
@@ -1013,7 +1019,7 @@ class Main(QMainWindow):
         v.addWidget(self.bg_apply_btn)
         self.bg_undo_btn = big("Undo last click", self.bg_undo)
         v.addWidget(self.bg_undo_btn)
-        self.orig_chk = QCheckBox("Show original")
+        self.orig_chk = QCheckBox(_t("Show original"))
         self.orig_chk.toggled.connect(self.bg_toggle_orig)
         v.addWidget(self.orig_chk)
         self._head(v, "Save")
@@ -1032,7 +1038,7 @@ class Main(QMainWindow):
             row[0].setVisible(m == "ai"); row[1].setVisible(m == "ai")
         self.ai_box.setVisible(m == "ai")
         self.bg_undo_btn.setVisible(m == "manual")
-        self.bg_apply_btn.setText("Reset clicks" if m == "manual" else "Apply")
+        self.bg_apply_btn.setText(_t("Reset clicks") if m == "manual" else "Apply")
         if self.tool == "bg":
             self.set_mode("click" if m == "manual" else "pan")
 
@@ -1059,7 +1065,7 @@ class Main(QMainWindow):
             self._bg_show(d, bgremove.grow_mask(res, self.grow.value()))
             return
         if not bgremove.ai_available():
-            QMessageBox.warning(self, "AI not installed", "AI background removal is not switched on yet.\nOn the Setup page press \"Install AI background removal\" (it takes a few seconds, nothing is downloaded in Digonto Studio).")
+            QMessageBox.warning(self, _t("AI not installed"), "AI background removal is not switched on yet.\nOn the Setup page press \"Install AI background removal\" (it takes a few seconds, nothing is downloaded in Digonto Studio).")
             return
         self.bg_apply_btn.setEnabled(False)
         self.status("AI is working… (the first picture with a model takes a few seconds longer)", 0)
@@ -1075,7 +1081,7 @@ class Main(QMainWindow):
 
         def err(ex):
             self.bg_apply_btn.setEnabled(True)
-            QMessageBox.critical(self, "AI failed", str(ex))
+            QMessageBox.critical(self, _t("AI failed"), str(ex))
         run_bg(lambda: bgremove.ai_remove_bg(src, e, er, mkey, soft, big_), done, err)
 
     def _bg_manual(self, d):
@@ -1135,7 +1141,7 @@ class Main(QMainWindow):
         if not d or d.bg_result is None:
             QMessageBox.information(self, APP_NAME, "Nothing to save yet – press Apply first.")
             return
-        p, _ = QFileDialog.getSaveFileName(self, "Save as", os.path.join(self.dirs["output"], os.path.splitext(d.name)[0] + "_nobg.png"), "PNG (*.png)")
+        p, _ = QFileDialog.getSaveFileName(self, _t("Save as"), os.path.join(self.dirs["output"], os.path.splitext(d.name)[0] + "_nobg.png"), "PNG (*.png)")
         if p:
             cv2.imwrite(p, d.bg_result)
             self.status(f"Saved {p}")
@@ -1191,7 +1197,7 @@ class Main(QMainWindow):
         return self.docs[i] if 0 <= i < len(self.docs) else None
 
     def open_dialog(self):
-        ps, _ = QFileDialog.getOpenFileNames(self, "Open picture", self.dirs["screenshots"], IMG_FILTER)
+        ps, _ = QFileDialog.getOpenFileNames(self, _t("Open picture"), self.dirs["screenshots"], IMG_FILTER)
         for p in ps:
             self.open_path(p)
 
@@ -1222,7 +1228,7 @@ class Main(QMainWindow):
             if not self.docs:
                 self.view.set_image(None)
                 self.view.qimg = None
-                self.info_lbl.setText("No picture open.")
+                self.info_lbl.setText(_t("No picture open."))
                 self.view.update()
                 self.start.refresh()
                 self.view_stack.setCurrentIndex(0)
@@ -1315,7 +1321,7 @@ class Main(QMainWindow):
         d = self.cur()
         if not d:
             return
-        p, _ = QFileDialog.getSaveFileName(self, "Save a copy", os.path.join(self.dirs["output"], os.path.splitext(d.name)[0] + ".png"),
+        p, _ = QFileDialog.getSaveFileName(self, _t("Save a copy"), os.path.join(self.dirs["output"], os.path.splitext(d.name)[0] + ".png"),
                                            "PNG (*.png);;JPEG (*.jpg)")
         if p:
             d.pil.convert("RGB" if p.lower().endswith((".jpg", ".jpeg")) else "RGBA").save(p)

@@ -1,7 +1,7 @@
 {
   "slug": "digonto-tools",
   "name": "Digonto Tools",
-  "version": "5.3.9",
+  "version": "5.3.10",
   "comment": "Capture, crop and coordinates, template match, background removal (Auto, Manual, AI)",
   "entry": "digonto_tools.py",
   "files": [
@@ -14,7 +14,9 @@
     "assets",
     "requirements.txt",
     "requirements-ai.txt",
-    "README.txt"
+    "README.txt",
+    "digonto_i18n.py",
+    "i18n"
   ],
   "requirements": "requirements.txt",
   "optional": [
