@@ -1,0 +1,25 @@
+# Privacy policy - Digonto Tools
+
+_Last updated: 26 December 2026_
+
+Digonto Tools is made by Digonto (digontodev@proton.me), an independent developer in Köln, Germany.
+
+## The short version
+
+**Digonto Tools does not collect, store or sell any personal data. There is no account with us, no advertising and no tracking or analytics.**
+
+Your images and screen recordings stay on your computer. Nothing is sent to us.
+
+## Details
+
+- **Your files and data** stay on your device. We have no server that receives them.
+- **Network:** the app connects to the internet only when you ask it to download an extra free helper program (for example a converter). Nothing about you is sent.
+- **Permissions** are only used for the feature you start (for example access to your files to open them).
+- **Crash reports:** none are sent automatically. If the app crashes, it can show you the report so you can copy and send it yourself.
+- **Children:** the app is not directed at children and collects no data from anyone.
+
+## Contact
+
+Questions: digontodev@proton.me
+
+The source code is open: https://github.com/digontodev/digonto-tools
